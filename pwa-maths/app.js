@@ -22,14 +22,28 @@ function personalise(s) {
   return s.replace('%N', who());
 }
 
+// Every set is 50 questions in 3 minutes, and every set has its own leaderboard
+// with the same target: 50 out of 50. `mults` is what each table gets multiplied
+// by — the Gold Set is the only one that brings in zero.
 const SETS = [
-  { id: 'A', tables: [1, 2],   emoji: '🐣', color: '#ef4444', dark: '#b91c1c' },
-  { id: 'B', tables: [3, 4],   emoji: '🐰', color: '#f97316', dark: '#c2410c' },
-  { id: 'C', tables: [5, 6],   emoji: '🦊', color: '#eab308', dark: '#a16207' },
-  { id: 'D', tables: [7, 8],   emoji: '🦁', color: '#22c55e', dark: '#15803d' },
-  { id: 'E', tables: [9, 10],  emoji: '🚀', color: '#3b82f6', dark: '#1d4ed8' },
-  { id: 'F', tables: [11, 12], emoji: '🌟', color: '#a855f7', dark: '#7e22ce' },
+  { id: 'A', name: 'Set A', tables: [1, 2],   label: '1× and 2× tables',  emoji: '🐣', color: '#ef4444', dark: '#b91c1c' },
+  { id: 'B', name: 'Set B', tables: [3, 4],   label: '3× and 4× tables',  emoji: '🐰', color: '#f97316', dark: '#c2410c' },
+  { id: 'C', name: 'Set C', tables: [5, 6],   label: '5× and 6× tables',  emoji: '🦊', color: '#eab308', dark: '#a16207' },
+  { id: 'D', name: 'Set D', tables: [7, 8],   label: '7× and 8× tables',  emoji: '🦁', color: '#22c55e', dark: '#15803d' },
+  { id: 'E', name: 'Set E', tables: [9, 10],  label: '9× and 10× tables', emoji: '🚀', color: '#3b82f6', dark: '#1d4ed8' },
+  { id: 'F', name: 'Set F', tables: [11, 12], label: '11× and 12× tables', emoji: '🌟', color: '#a855f7', dark: '#7e22ce' },
+  { id: 'Y3', name: 'The Year 3 Tables', tables: [10, 2, 5, 3, 4],
+    label: '10s, 2s, 5s, 3s and 4s — the Year 3 set', emoji: '🎒', color: '#14b8a6', dark: '#0f766e' },
+  // zero is in the table list rather than the multiplier range, so x0 still turns
+  // up on either side of the question (the swap below sees to that) at about 1 in
+  // 13 — enough to test it, not so much that the big set fills with freebies
+  { id: 'G', name: 'The Gold Set',
+    tables: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    label: 'everything, 0× to 12× — the big one', emoji: '🏅', color: '#d4a017', dark: '#946f06' },
 ];
+const setById = (id) => SETS.find(s => s.id === id);
+// "the Set A leaderboard" but "The Gold Set leaderboard" — no doubled article
+const theName = (set) => (/^The /.test(set.name) ? set.name : 'the ' + set.name);
 
 const PRAISE = [
   'Awesome, %N! ✨', 'Brilliant, %N! 🌟', 'You rock, %N! 🎸', 'Super, %N! 💫',
@@ -143,11 +157,14 @@ function renderHome() {
     btn.style.setProperty('--c', set.color);
     btn.style.setProperty('--c-dark', set.dark);
     const best = loadBest(set.id);
+    const maxed = best && best.score >= QUESTION_TARGET;
+    if (maxed) btn.classList.add('maxed');
     btn.innerHTML =
       `<span class="set-emoji">${set.emoji}</span>` +
-      `<span class="set-name">Set ${set.id}</span>` +
-      `<span class="set-tables">${set.tables[0]}× and ${set.tables[1]}× tables</span>` +
-      `<span class="set-best">${best ? `🏆 Best: ${best.score}/${QUESTION_TARGET}` : 'Not played yet'}</span>`;
+      `<span class="set-name">${escapeHtml(set.name)}</span>` +
+      `<span class="set-tables">${escapeHtml(set.label)}</span>` +
+      `<span class="set-best">${maxed ? `🏅 50/50 DONE!`
+        : best ? `🏆 Best: ${best.score}/${QUESTION_TARGET}` : 'Not played yet'}</span>`;
     btn.addEventListener('click', () => startGame(set));
     els.setGrid.appendChild(btn);
   }
@@ -265,10 +282,11 @@ function quitGame() {
 
 function nextQuestion() {
   const { tables } = game.set;
+  const [mLo, mHi] = game.set.mults || [1, 12];
   let a, b, pairKey;
   do {
     const table = tables[Math.floor(Math.random() * tables.length)];
-    const mult = 1 + Math.floor(Math.random() * 12);
+    const mult = mLo + Math.floor(Math.random() * (mHi - mLo + 1));
     // show the question either way round so 6 x 4 and 4 x 6 both appear
     [a, b] = Math.random() < 0.5 ? [table, mult] : [mult, table];
     pairKey = Math.min(a, b) + 'x' + Math.max(a, b);
@@ -385,7 +403,7 @@ function showResults() {
   if (perfect) html += `<div class="perfect-banner">🌟 PERFECT 50! 🌟</div>`;
   if (newBest && !perfect) html += `<div class="new-best">🏆 NEW BEST SCORE! 🏆</div>`;
   html += `<div class="big-pct${perfect ? ' perfect' : ''}">${score}/${QUESTION_TARGET}</div>`;
-  html += `<div class="score-frac">${score} out of ${QUESTION_TARGET} correct (${pct}%) · Set ${set.id} (${set.tables[0]}× and ${set.tables[1]}×)</div>`;
+  html += `<div class="score-frac">${score} out of ${QUESTION_TARGET} correct (${pct}%) · ${escapeHtml(set.name)} — ${escapeHtml(set.label)}</div>`;
   if (completed) {
     html += `<div class="results-sub">🏁 Finished all 50 with ${formatTime(game.timeLeftMs)} to spare!</div>`;
   } else if (attempted > 0) {
@@ -396,10 +414,14 @@ function showResults() {
 
   if (attempted > 0) {
     const rank = autoSaveScore();
+    const togo = QUESTION_TARGET - score;
     html += `<div class="chip-section save-card" id="save-card">` +
-      `<h2>🎉 ${escapeHtml(playerName)}, you're #${rank} on the leaderboard!</h2>` +
+      `<h2>🎉 ${escapeHtml(playerName)}, you're #${rank} on ${escapeHtml(theName(set))} leaderboard!</h2>` +
+      `<div class="board-goal">${perfect
+        ? `🏅 You hit the target — 50 out of 50 on ${escapeHtml(set.name)}!`
+        : `🎯 The target for every set is 50/50 — ${togo} more to go on ${escapeHtml(set.name)}.`}</div>` +
       `<div class="save-row">` +
-      `<button type="button" class="big-btn save-btn" data-action="show-board">See Leaderboard</button>` +
+      `<button type="button" class="big-btn save-btn" data-action="show-board">See ${escapeHtml(set.name)} Leaderboard</button>` +
       `</div></div>`;
   }
 
@@ -456,29 +478,57 @@ function autoSaveScore() {
     when: Date.now(),
   };
   const board = sortBoard([...loadBoard(), entry]);
-  const rank = board.findIndex(e => e.id === entry.id) + 1;
-  localStorage.setItem('ttblast-board', JSON.stringify(board.slice(0, 50)));
+  // his place on THIS set's board, not across all of them
+  const mine = sortBoard(board.filter(e => e.set === entry.set));
+  const rank = mine.findIndex(e => e.id === entry.id) + 1;
+  // keep the top 25 per set rather than 50 overall, so one busy set can't
+  // push another set's scores off the end
+  const kept = [];
+  for (const st of SETS) kept.push(...sortBoard(board.filter(e => e.set === st.id)).slice(0, 25));
+  localStorage.setItem('ttblast-board', JSON.stringify(kept));
   lastSavedId = entry.id;
+  boardSetId = entry.set;
   return rank;
 }
 
-function renderBoard() {
-  const board = sortBoard(loadBoard());
+// Each set keeps its own leaderboard. `boardSetId` is the one being shown —
+// after a round that is the set just played, so he lands on the right board.
+let boardSetId = SETS[0].id;
+
+function renderBoard(setId) {
+  if (setId) boardSetId = setId;
+  const set = setById(boardSetId) || SETS[0];
+  const all = sortBoard(loadBoard().filter(e => e.set === set.id));
   const medals = ['🥇', '🥈', '🥉'];
-  if (!board.length) {
-    els.boardList.innerHTML =
-      '<p class="board-empty">No scores yet — play a game and be the first! 🚀</p>';
-  } else {
-    els.boardList.innerHTML = board.slice(0, 10).map((e, i) => {
-      const set = SETS.find(s => s.id === e.set);
-      return `<div class="board-row${e.id === lastSavedId ? ' me' : ''}">` +
+
+  // a pill per set, so he can flick between the boards
+  const tabs = SETS.map(st => {
+    const done = loadBoard().some(e => e.set === st.id && e.score >= QUESTION_TARGET);
+    return `<button type="button" class="board-tab${st.id === set.id ? ' on' : ''}" ` +
+      `style="--c:${st.color}" data-action="board-set" data-set="${st.id}">` +
+      `${st.emoji} ${escapeHtml(st.name)}${done ? ' 🏅' : ''}</button>`;
+  }).join('');
+
+  const best = all.length ? all[0].score : 0;
+  const goal = best >= QUESTION_TARGET
+    ? `<div class="board-goal done">🏅 Target reached — ${escapeHtml(all[0].name)} got 50 out of 50!</div>`
+    : `<div class="board-goal">🎯 Target: <b>50 / 50</b>${all.length ? ` · best so far ${best}` : ''}</div>`;
+
+  const rows = !all.length
+    ? '<p class="board-empty">No scores on this set yet — play a game and be the first! 🚀</p>'
+    : all.slice(0, 10).map((e, i) =>
+        `<div class="board-row${e.id === lastSavedId ? ' me' : ''}${e.score >= QUESTION_TARGET ? ' maxed' : ''}">` +
         `<span class="board-rank">${medals[i] || (i + 1)}</span>` +
         `<span class="board-name">${escapeHtml(e.name)}</span>` +
-        `<span class="board-set" style="background:${set ? set.color : '#64748b'}">Set ${escapeHtml(String(e.set))}</span>` +
-        `<span class="board-score">⭐ ${e.score} <span class="board-pct">${e.pct}%</span></span>` +
-        `</div>`;
-    }).join('');
-  }
+        `<span class="board-score">⭐ ${e.score}<span class="board-pct">/${QUESTION_TARGET}</span></span>` +
+        `</div>`).join('');
+
+  els.boardList.innerHTML =
+    `<div class="board-tabs">${tabs}</div>` +
+    `<div class="board-head" style="background:${set.color}">${set.emoji} ${escapeHtml(set.name)}` +
+    `<span class="board-head-sub">${escapeHtml(set.label)}</span></div>` +
+    goal + rows;
+
   showScreen('board');
   document.querySelector('#board-screen .results-scroll').scrollTop = 0;
 }
@@ -589,18 +639,23 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('click', (e) => {
-  const action = e.target.closest('[data-action]')?.dataset.action;
+  const hit = e.target.closest('[data-action]');
+  const action = hit?.dataset.action;
   if (!action) return;
   if (action === 'quit') quitGame();
   else if (action === 'play-again') { const set = game.set; startGame(set); }
   else if (action === 'pick-set') { game = null; renderHome(); }
   else if (action === 'show-board') renderBoard();
+  else if (action === 'board-set') renderBoard(hit.dataset.set);
   else if (action === 'board-home') { game = null; renderHome(); }
   else if (action === 'start-app') startApp();
   else if (action === 'change-player') showNameScreen();
   else if (action === 'clear-board') {
-    if (confirm('Clear all leaderboard scores?')) {
-      localStorage.removeItem('ttblast-board');
+    // clears only the board being looked at — the other sets keep their scores
+    const set = setById(boardSetId) || SETS[0];
+    if (confirm(`Clear the ${set.name} leaderboard? Other sets keep their scores.`)) {
+      localStorage.setItem('ttblast-board',
+        JSON.stringify(loadBoard().filter(e => e.set !== set.id)));
       lastSavedId = null;
       renderBoard();
     }

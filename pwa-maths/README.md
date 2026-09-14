@@ -17,6 +17,15 @@ A fun, offline-capable PWA for practising multiplication tables — built for a 
    - **Set D** — 7× and 8× tables
    - **Set E** — 9× and 10× tables
    - **Set F** — 11× and 12× tables
+   - **The Year 3 Tables** — 10s, 2s, 5s, 3s and 4s, the ones Year 3 is expected
+     to know. A wider set than the pairs above, so it's a real test of recall.
+   - **The Gold Set** — the big one: everything from 0× to 12× mixed together,
+     all 90 facts. Zero is in there (about 1 question in 13) because `× 0` is a
+     fact in its own right and the one kids most often answer with the other number.
+
+   Every set has the same shape — **50 questions, 3 minutes** — and its own
+   leaderboard with the same target: **50 out of 50**. A set that's been maxed
+   shows a gold 🏅 on its home button and on its leaderboard tab.
 3. A 3-2-1-GO countdown starts the round: **50 questions, 3 minutes**.
    Random questions from the set's two tables appear (shown either way
    round, e.g. `4 × 6` or `6 × 4`). The round ends the moment the 50th
@@ -32,10 +41,15 @@ A fun, offline-capable PWA for practising multiplication tables — built for a 
    saved on the device. **50/50 is the target** — a perfect round gets a
    special celebration: rainbow score, pulsing PERFECT 50 banner, a mega
    confetti storm and a longer victory fanfare.
-6. **Leaderboard** — every finished round is added automatically under the
-   player's name. The top 10 (with medals for the top 3) live under the 🏆
-   Leaderboard button on the home screen. Scores are stored on the device;
-   there's a small "Clear all scores" link at the bottom of the board.
+6. **Leaderboards — one per set.** Every finished round is added automatically
+   under the player's name, to that set's own board. The 🏆 Leaderboard button
+   opens them with a pill per set across the top; after a round you land on the
+   board for the set you just played. Each board shows its top 10 (medals for
+   the top 3) and a target line — `🎯 Target: 50 / 50 · best so far 44`, which
+   turns into `🏅 Target reached — Henry got 50 out of 50!` once someone does it.
+   Scores are on the device; up to 25 per set are kept, so a busy set can never
+   push another set's scores off the end. "Clear this set's scores" at the bottom
+   clears only the board being looked at.
 
 ## Running it
 

@@ -609,3 +609,76 @@ button { font-family: inherit; cursor: pointer; border: none; }
   pointer-events: none;
   z-index: 60;
 }
+
+/* ---- per-set leaderboards ---- */
+
+.board-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.board-tab {
+  --c: #64748b;
+  font: inherit;
+  font-size: clamp(13px, 1.9vw, 17px);
+  font-weight: bold;
+  color: #fff;
+  background: rgba(255, 255, 255, .16);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+
+.board-tab.on {
+  background: var(--c);
+  border-color: #fff;
+}
+
+.board-head {
+  border-radius: 16px;
+  padding: 10px 16px;
+  font-size: clamp(19px, 3vw, 27px);
+  font-weight: bold;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.board-head-sub {
+  display: block;
+  font-size: clamp(12px, 1.8vw, 15px);
+  font-weight: normal;
+  opacity: .92;
+}
+
+.board-goal {
+  text-align: center;
+  font-size: clamp(14px, 2.1vw, 19px);
+  font-weight: bold;
+  background: rgba(255, 255, 255, .12);
+  border-radius: 14px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
+}
+
+.board-goal.done {
+  background: rgba(251, 191, 36, .3);
+  outline: 3px solid #fbbf24;
+}
+
+.board-row.maxed {
+  background: rgba(251, 191, 36, .24);
+}
+
+.set-btn.maxed {
+  outline: 4px solid #fbbf24;
+}
+
+.set-btn.maxed .set-best {
+  background: #fbbf24;
+  color: #1f2937;
+}
