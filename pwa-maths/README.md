@@ -19,6 +19,10 @@ A fun, offline-capable PWA for practising multiplication tables — built for a 
    - **Set F** — 11× and 12× tables
    - **The Year 3 Tables** — 10s, 2s, 5s, 3s and 4s, the ones Year 3 is expected
      to know. A wider set than the pairs above, so it's a real test of recall.
+   - **The Year 4 Tables** — all the tables up to 10 × 10, which is what Year 4
+     is expected to know: the Year 3 ones plus the 6s, 7s, 8s and 9s. Unlike the
+     other sets it stops at × 10, with no × 11 or × 12. About two questions in
+     three have a 6, 7, 8 or 9 in them.
    - **The Gold Set** — the big one: everything from 0× to 12× mixed together,
      all 90 facts. Zero is in there (about 1 question in 13) because `× 0` is a
      fact in its own right and the one kids most often answer with the other number.

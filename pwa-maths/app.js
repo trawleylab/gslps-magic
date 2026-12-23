@@ -24,7 +24,9 @@ function personalise(s) {
 
 // Every set is 50 questions in 3 minutes, and every set has its own leaderboard
 // with the same target: 50 out of 50. `mults` is what each table gets multiplied
-// by — the Gold Set is the only one that brings in zero.
+// by: 1 to 12 unless a set says otherwise. The Year 4 set stops at 10, because
+// Year 4 is expected to know the facts up to 10 × 10. The Gold Set is the only
+// one that brings in zero.
 const SETS = [
   { id: 'A', name: 'Set A', tables: [1, 2],   label: '1× and 2× tables',  emoji: '🐣', color: '#ef4444', dark: '#b91c1c' },
   { id: 'B', name: 'Set B', tables: [3, 4],   label: '3× and 4× tables',  emoji: '🐰', color: '#f97316', dark: '#c2410c' },
@@ -34,6 +36,10 @@ const SETS = [
   { id: 'F', name: 'Set F', tables: [11, 12], label: '11× and 12× tables', emoji: '🌟', color: '#a855f7', dark: '#7e22ce' },
   { id: 'Y3', name: 'The Year 3 Tables', tables: [10, 2, 5, 3, 4],
     label: '10s, 2s, 5s, 3s and 4s — the Year 3 set', emoji: '🎒', color: '#14b8a6', dark: '#0f766e' },
+  // the Year 3 tables plus the 6s, 7s, 8s and 9s that Year 4 adds. No 1s table:
+  // × 1 still turns up as a multiplier, about 1 question in 10
+  { id: 'Y4', name: 'The Year 4 Tables', tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], mults: [1, 10],
+    label: 'all the tables up to 10 × 10 — the Year 4 set', emoji: '📚', color: '#ec4899', dark: '#be185d' },
   // zero is in the table list rather than the multiplier range, so x0 still turns
   // up on either side of the question (the swap below sees to that) at about 1 in
   // 13 — enough to test it, not so much that the big set fills with freebies
